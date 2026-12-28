@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>華恩號｜載滿星光與心跳的航行</title>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Noto Serif TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 清新蔚藍風漸層背景 */
+        body {
+            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 30%, #e0f7fa 65%, #f0f9ff 100%);
+            background-attachment: fixed;
+            color: #0c4a6e;
+            overflow-x: hidden;
+        }
+
+        /* 玻璃擬態卡片 */
+        .glass {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 10px 30px rgba(2, 132, 199, 0.12);
+        }
+
+        .glass-strong {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 14px 40px rgba(2, 132, 199, 0.16);
+        }
+
+        /* 3D 翻轉卡片通用樣式 */
+        .flip-card {
+            perspective: 1200px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* 打字機游標閃爍 */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .cursor-blink {
+            display: inline-block;
+            width: 2.5px;
+            height: 1.15em;
+            background-color: #0284c7;
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blink 0.9s infinite;
+        }
+
+        /* 漂浮紙船點擊特效 */
+        @keyframes floatPaperBoat {
+            0% {
+                transform: translate(-50%, -50%) scale(0.6) rotate(-10deg);
+                opacity: 1;
+            }
+            40% {
+                transform: translate(calc(-50% + var(--drift-x)), calc(-50% - 70px)) scale(1.2) rotate(12deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(calc(-50% + var(--drift-x) * 1.8), calc(-50% - 170px)) scale(0.9) rotate(-8deg);
+                opacity: 0;
+            }
+        }
+        .paper-boat-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 100;
+            font-size: 1.75rem;
+            animation: floatPaperBoat 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            user-select: none;
+        }
+
+        /* 轉場文字輕微上下浮動 */
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-gentle-bounce {
+            animation: gentleBounce 2.2s ease-in-out infinite;
+        }
+
+        /* 雲朵與泡泡背景微動畫 */
+        @keyframes drift {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(24px); }
+        }
+        .cloud-drift {
+            animation: drift 10s ease-in-out infinite;
+        }
+        .cloud-drift-slow {
+            animation: drift 14s ease-in-out infinite reverse;
+        }
+
+        /* 波浪 SVG 動畫 */
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .wave-track {
+            display: flex;
+            width: 200%;
+            animation: waveMove 16s linear infinite;
+        }
+
+        /* 對話訊息框尾巴 (桌機版朝左，手機版朝上) */
+        .speech-bubble {
+            position: relative;
+        }
+        @media (min-width: 768px) {
+            .speech-bubble::before {
+                content: '';
+                position: absolute;
+                left: -14px;
+                top: 50%;
+                transform: translateY(-50%);
+                border-width: 12px 14px 12px 0;
+                border-style: solid;
+                border-color: transparent rgba(255, 255, 255, 0.9) transparent transparent;
+            }
+        }
+        @media (max-width: 767px) {
+            .speech-bubble::before {
+                content: '';
+                position: absolute;
+                top: -14px;
+                left: 50%;
+                transform: translateX(-50%);
+                border-width: 0 12px 14px 12px;
+                border-style: solid;
+                border-color: transparent transparent rgba(255, 255, 255, 0.9) transparent;
+            }
+        }
+
+        /* 圖片切換淡入 */
+        @keyframes imgFadeIn {
+            from { opacity: 0.35; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .img-fade-in {
+            animation: imgFadeIn 0.4s ease-out forwards;
+        }
+
+        /* 客製化卷軸（給結尾長文卡片背面） */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(186, 230, 253, 0.3);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(14, 165, 233, 0.45);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen relative selection:bg-sky-300 selection:text-sky-950">
+
+    <!-- 背景裝飾：淡淡雲朵與航線虛線 -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="cloud-drift absolute top-10 left-[5%] w-48 h-16 bg-white/50 rounded-full blur-md"></div>
+        <div class="cloud-drift-slow absolute top-28 right-[8%] w-64 h-20 bg-white/45 rounded-full blur-lg"></div>
+        <div class="cloud-drift absolute bottom-32 left-[12%] w-56 h-16 bg-white/40 rounded-full blur-lg"></div>
+        <!-- 淡淡的航海虛線軌跡 -->
+        <svg class="absolute top-0 left-0 w-full h-full opacity-20" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M-80 220 C 260 120, 420 420, 760 260 S 1180 120, 1520 300" stroke="#0284c7" stroke-width="2" stroke-dasharray="10 10" />
+            <path d="M-40 680 C 320 560, 560 800, 920 620 S 1260 500, 1500 660" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="8 8" />
+        </svg>
+    </div>
+
+    <!-- 主內容容器 -->
+    <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 space-y-16 sm:space-y-24">
+
+        <!-- 1. 封面 Hero 區塊 -->
+        <section class="text-center space-y-8">
+            <div class="inline-flex items-center gap-2 glass px-5 py-2 rounded-full text-xs sm:text-sm text-sky-700 font-medium tracking-wider shadow-sm">
+                <span>⛵</span>
+                <span>VOYAGE OF HUA-EN</span>
+                <span>✨</span>
+            </div>
+
+            <!-- 標題與副標題 -->
+            <div class="space-y-3">
+                <h1 class="font-serif text-5xl sm:text-7xl font-bold tracking-tight text-sky-900 drop-shadow-sm">
+                    華恩號
+                </h1>
+                <p class="text-lg sm:text-2xl text-sky-700 font-medium tracking-wide">
+                    載滿星光與心跳的航行
+                </p>
+            </div>
+
+            <!-- 開場小語 (打字機動畫) -->
+            <div class="glass max-w-2xl mx-auto rounded-2xl px-6 py-4 sm:py-5">
+                <p class="text-base sm:text-xl text-sky-800 font-medium min-h-[2rem] flex items-center justify-center flex-wrap">
+                    <span id="typewriterText"></span><span class="cursor-blink"></span>
+                </p>
+            </div>
+
+            <!-- 封面照片 -->
+            <!-- 對應原始檔名：IMG_2330.jpeg -->
+            <div class="max-w-md mx-auto">
+                <div class="glass-strong p-3 rounded-[2rem] shadow-xl transform hover:scale-[1.01] transition-transform duration-500">
+                    <div class="relative overflow-hidden rounded-[1.5rem] bg-sky-100 aspect-[3/4] flex items-center justify-center">
+                        <img
+                            id="coverImage"
+                            src="images/cover.jpg"
+                            alt="華恩號封面合照"
+                            class="w-full h-full object-cover"
+                            onerror="showPlaceholder(this, 'images/cover.jpg', 'IMG_2330.jpeg')"
+                        >
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 航行計時器區塊 -->
+        <section class="glass-strong rounded-3xl p-8 sm:p-10 text-center space-y-6 border border-white/90">
+            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-sky-100 text-sky-600 text-2xl shadow-inner">
+                ⚓
+            </div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-sky-900">
+                我們已經航行了
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto">
+                <div class="bg-white/80 rounded-2xl p-4 shadow-sm border border-sky-100">
+                    <div id="timerDays" class="font-serif text-3xl sm:text-4xl font-bold text-sky-600 tabular-nums">0</div>
+                    <div class="text-xs sm:text-sm text-sky-800/70 font-medium mt-1">天</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-4 shadow-sm border border-sky-100">
+                    <div id="timerHours" class="font-serif text-3xl sm:text-4xl font-bold text-sky-600 tabular-nums">00</div>
+                    <div class="text-xs sm:text-sm text-sky-800/70 font-medium mt-1">小時</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-4 shadow-sm border border-sky-100">
+                    <div id="timerMinutes" class="font-serif text-3xl sm:text-4xl font-bold text-sky-600 tabular-nums">00</div>
+                    <div class="text-xs sm:text-sm text-sky-800/70 font-medium mt-1">分</div>
+                </div>
+                <div class="bg-white/80 rounded-2xl p-4 shadow-sm border border-sky-100">
+                    <div id="timerSeconds" class="font-serif text-3xl sm:text-4xl font-bold text-sky-600 tabular-nums">00</div>
+                    <div class="text-xs sm:text-sm text-sky-800/70 font-medium mt-1">秒</div>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-sky-700/80">
+                自 2026/09/18 啟航以來，每一秒都是最珍貴的風景
+            </p>
+        </section>
+
+        <!-- 3. 5 張 3D 翻轉卡片區塊 -->
+        <section class="space-y-8">
+            <div class="text-center space-y-2">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-sky-900">航行途中想給你的 5 張卡片</h2>
+                <p class="text-sky-700/80 text-sm">輕點每一張卡片，翻開背面的小驚喜 ⛵</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 第 1 張 -->
+                <div class="flip-card h-52" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass flex flex-col items-center justify-center p-6 text-center hover:bg-white/80 transition-colors">
+                            <span class="text-3xl mb-3">🌊</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-sky-800">做自己就好</h3>
+                            <span class="text-xs text-sky-500 mt-3 tracking-wider">點擊翻開</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex flex-col items-center justify-center p-6 text-center shadow-lg">
+                            <p class="text-base sm:text-lg font-medium leading-relaxed">你不需要一直耀眼，做自己就已經很迷人了！</p>
+                            <span class="text-xs text-sky-100 mt-4">01 / 05</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第 2 張 -->
+                <div class="flip-card h-52" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass flex flex-col items-center justify-center p-6 text-center hover:bg-white/80 transition-colors">
+                            <span class="text-3xl mb-3">☁️</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-sky-800">慢慢來就好</h3>
+                            <span class="text-xs text-sky-500 mt-3 tracking-wider">點擊翻開</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex flex-col items-center justify-center p-6 text-center shadow-lg">
+                            <p class="text-base sm:text-lg font-medium leading-relaxed">累了就休息，按照自己的節奏前進～</p>
+                            <span class="text-xs text-sky-100 mt-4">02 / 05</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第 3 張 -->
+                <div class="flip-card h-52" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass flex flex-col items-center justify-center p-6 text-center hover:bg-white/80 transition-colors">
+                            <span class="text-3xl mb-3">✨</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-sky-800">勇敢追夢吧</h3>
+                            <span class="text-xs text-sky-500 mt-3 tracking-wider">點擊翻開</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex flex-col items-center justify-center p-6 text-center shadow-lg">
+                            <p class="text-base sm:text-lg font-medium leading-relaxed">你負責朝著夢想邁進，我負責一直支持你！</p>
+                            <span class="text-xs text-sky-100 mt-4">03 / 05</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第 4 張 -->
+                <div class="flip-card h-52 lg:col-span-1" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass flex flex-col items-center justify-center p-6 text-center hover:bg-white/80 transition-colors">
+                            <span class="text-3xl mb-3">💙</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-sky-800">遇見你真好</h3>
+                            <span class="text-xs text-sky-500 mt-3 tracking-wider">點擊翻開</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex flex-col items-center justify-center p-6 text-center shadow-lg">
+                            <p class="text-base sm:text-lg font-medium leading-relaxed">有你以後，平凡的日子都變得有意義</p>
+                            <span class="text-xs text-sky-100 mt-4">04 / 05</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第 5 張 -->
+                <div class="flip-card h-52 sm:col-span-2 lg:col-span-2" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass flex flex-col items-center justify-center p-6 text-center hover:bg-white/80 transition-colors">
+                            <span class="text-3xl mb-3">🧭</span>
+                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-sky-800">我一直都在</h3>
+                            <span class="text-xs text-sky-500 mt-3 tracking-wider">點擊翻開</span>
+                        </div>
+                        <div class="flip-card-back bg-gradient-to-br from-sky-600 to-cyan-500 text-white flex flex-col items-center justify-center p-6 text-center shadow-lg">
+                            <p class="text-base sm:text-lg font-medium leading-relaxed">不管未來有多遠，我都會陪你一起冒險！</p>
+                            <span class="text-xs text-sky-100 mt-4">05 / 05</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 左右雙欄互動照片牆（共 20 張照片） -->
+        <section class="space-y-8">
+            <div class="text-center space-y-2">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-sky-900">我們的航行回憶牆</h2>
+                <p class="text-sky-700/80 text-sm">點擊左右照片，會冒出漂浮紙船並切換到下一張照片喔 ⛵</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 左邊照片牆 (10 張) -->
+                <div class="glass-strong rounded-3xl p-4 sm:p-5 space-y-4 select-none">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="font-serif font-bold text-sky-800 flex items-center gap-2">
+                            <span>左航道回憶</span>
+                        </span>
+                        <span id="leftCounter" class="text-xs font-bold bg-sky-100 text-sky-700 px-3 py-1 rounded-full">1 / 10</span>
+                    </div>
+                    <div
+                        id="leftWallBox"
+                        class="relative overflow-hidden rounded-2xl bg-sky-50 aspect-[3/4] cursor-pointer shadow-inner flex items-center justify-center group"
+                    >
+                        <img
+                            id="leftWallImg"
+                            src="images/left-1.jpg"
+                            alt="左邊照片牆"
+                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        >
+                        <div class="absolute bottom-3 right-3 bg-white/80 backdrop-blur-sm text-sky-800 text-xs font-medium px-3 py-1.5 rounded-full shadow">
+                            點擊切換下一張 ⛵
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右邊照片牆 (10 張) -->
+                <div class="glass-strong rounded-3xl p-4 sm:p-5 space-y-4 select-none">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="font-serif font-bold text-sky-800 flex items-center gap-2">
+                            <span>右航道回憶</span>
+                        </span>
+                        <span id="rightCounter" class="text-xs font-bold bg-sky-100 text-sky-700 px-3 py-1 rounded-full">1 / 10</span>
+                    </div>
+                    <div
+                        id="rightWallBox"
+                        class="relative overflow-hidden rounded-2xl bg-sky-50 aspect-[3/4] cursor-pointer shadow-inner flex items-center justify-center group"
+                    >
+                        <img
+                            id="rightWallImg"
+                            src="images/right-1.jpg"
+                            alt="右邊照片牆"
+                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        >
+                        <div class="absolute bottom-3 right-3 bg-white/80 backdrop-blur-sm text-sky-800 text-xs font-medium px-3 py-1.5 rounded-full shadow">
+                            點擊切換下一張 ⛵
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 轉場提示文字 -->
+        <section class="text-center py-6">
+            <p class="animate-gentle-bounce inline-flex items-center gap-2 font-serif text-xl sm:text-2xl font-bold text-sky-700 bg-white/75 backdrop-blur-md px-7 py-3.5 rounded-full shadow-md border border-sky-200">
+                你以為結束了嗎？再往下滑
+                <span class="text-sky-500">↓</span>
+            </p>
+        </section>
+
+        <!-- 6. 結尾超大 3D 翻轉卡片 -->
+        <section class="max-w-3xl mx-auto">
+            <div class="flip-card h-[460px] sm:h-[420px]" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <!-- 正面 -->
+                    <div class="flip-card-front glass-strong flex flex-col items-center justify-center p-8 text-center border-2 border-white shadow-2xl">
+                        <div class="text-5xl mb-5">💌</div>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-sky-900 mb-3">
+                            我想對你說的話
+                        </h2>
+                        <p class="text-sky-600 font-medium text-sm sm:text-base mt-2 px-4 py-1.5 rounded-full bg-sky-100/80">
+                            點擊翻開信件 💌
+                        </p>
+                    </div>
+                    <!-- 背面（完整保留原話，一字不漏） -->
+                    <div class="flip-card-back bg-gradient-to-br from-white via-sky-50 to-cyan-50 border-2 border-sky-200 shadow-2xl p-6 sm:p-10 flex flex-col justify-between overflow-hidden">
+                        <div class="text-center pb-3 border-b border-sky-200/70 shrink-0">
+                            <span class="font-serif text-lg sm:text-xl font-bold text-sky-800">To：最棒的張華恩</span>
+                        </div>
+                        <div class="custom-scroll overflow-y-auto py-4 pr-2 flex-1">
+                            <p class="font-serif text-sky-900 text-base sm:text-lg leading-[1.95] text-justify whitespace-pre-line">希望我們再每一次爭吵後都能留下來堅定的選擇對方，我知道我可能不是這麼完美這麼理想的女朋友，謝謝張華恩一直願意包容在包容！謝謝你選擇我讓我有機會可以參與你的現在、你的未來！不管過去的我們是什麼樣子的，但現在的你我很喜歡！我也是第一次跟獅子座談戀愛，在你身上常常看到我自己的感覺特別酷！有時很倔強、刀子嘴 豆腐心～我知道獅子座的我們都希望對方多需要我們一點、多依賴自己一點，張華恩，希望未來的日子我可以在你心中升級再升級！讓我一直陪著你闖關～你在我的心中已經是最棒的了！我不想要你給自己太大的壓力！未來的那個你一定會感謝現在這麼努力的你！我常常想，如果我沒遇到你，我的人生是不是就這樣了！每天都讓自己很忙很忙～謝謝讓我在人生最低潮的時候遇到你！有你的日子很不一樣！相信未來有你在的人生會更精彩！我永遠都在～一直一直都很愛你！到老才是妻～我也看看我們老了的樣子！</p>
+                        </div>
+                        <div class="text-right pt-2 shrink-0">
+                            <span class="text-xs text-sky-500">再次點擊可翻回正面</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. 結尾彩蛋照片與訊息框 -->
+        <section class="max-w-3xl mx-auto pt-4">
+            <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+                <!-- 左側結尾照片 -->
+                <!-- 對應原始檔名：71808B7B-7C29-48AB-A7E1-7404FC4FEA16.jpeg -->
+                <div class="w-full max-w-[280px] sm:max-w-[300px] shrink-0">
+                    <div class="glass-strong p-3 rounded-[2rem] shadow-xl">
+                        <div class="relative overflow-hidden rounded-[1.5rem] bg-sky-100 aspect-[3/4] flex items-center justify-center">
+                            <img
+                                id="endingImage"
+                                src="images/ending.jpg"
+                                alt="我最帥的張華恩！"
+                                class="w-full h-full object-cover"
+                                onerror="showPlaceholder(this, 'images/ending.jpg', '71808B7B-7C29-48AB-A7E1-7404FC4FEA16.jpeg')"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側（手機版下方）對話訊息框 -->
+                <div class="speech-bubble bg-white/90 backdrop-blur-md rounded-3xl px-8 py-6 shadow-xl border border-sky-100 text-center md:text-left">
+                    <p class="font-serif text-2xl sm:text-3xl font-bold text-sky-800 tracking-wide">
+                        我最帥的張華恩！
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部微動態海洋波浪裝飾 -->
+    <div class="relative w-full overflow-hidden leading-none mt-8 pointer-events-none">
+        <div class="wave-track">
+            <svg class="w-1/2 h-16 sm:h-24 text-sky-300/60" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="currentColor">
+                <path d="M0,60 C150,120 350,0 600,60 C850,120 1050,0 1200,60 L1200,120 L0,120 Z"></path>
+            </svg>
+            <svg class="w-1/2 h-16 sm:h-24 text-sky-300/60" viewBox="0 0 1200 120" preserveAspectRatio="none" fill="currentColor">
+                <path d="M0,60 C150,120 350,0 600,60 C850,120 1050,0 1200,60 L1200,120 L0,120 Z"></path>
+            </svg>
+        </div>
+        <div class="bg-sky-300/60 text-center py-4 text-sky-900 text-xs sm:text-sm font-medium">
+            華恩號・載滿星光與心跳的航行 ⛵
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 圖片佔位提示函式（若尚未放入原圖，會顯示清爽的蔚藍色提示框）
+        // ============================================================
+        function showPlaceholder(imgEl, expectedPath, originalName = '') {
+            imgEl.onerror = null; // 避免無限迴圈
+            const parent = imgEl.parentElement;
+            imgEl.classList.add('hidden');
+
+            // 檢查是否已經建立過佔位元素
+            let ph = parent.querySelector('.img-placeholder');
+            if (!ph) {
+                ph = document.createElement('div');
+                ph.className = 'img-placeholder w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-sky-100 to-cyan-100 text-sky-700';
+                parent.appendChild(ph);
+            }
+            ph.innerHTML = `
+                <span class="text-4xl mb-3">🖼️</span>
+                <p class="font-bold text-sm sm:text-base mb-1">請放入 ${expectedPath}</p>
+                ${originalName ? `<p class="text-xs text-sky-600/80 break-all">原檔名：${originalName}</p>` : ''}
+            `;
+        }
+
+        function resetPlaceholder(imgEl) {
+            imgEl.classList.remove('hidden');
+            const ph = imgEl.parentElement.querySelector('.img-placeholder');
+            if (ph) ph.remove();
+        }
+
+        // ============================================================
+        // 1. 開場小語打字機動畫（完全保留原話）
+        // ============================================================
+        const openingText = "哈囉！我最愛的小可愛！我們約定好要一直一在一起～";
+        const typewriterEl = document.getElementById('typewriterText');
+        let charIdx = 0;
+
+        function startTypewriter() {
+            if (charIdx < openingText.length) {
+                typewriterEl.textContent += openingText.charAt(charIdx);
+                charIdx++;
+                setTimeout(startTypewriter, 115);
+            }
+        }
+
+        // ============================================================
+        // 2. 航行計時器（從 2026/09/18 00:00:00 開始即時計算）
+        // ============================================================
+        const startDate = new Date('2026-09-18T00:00:00').getTime();
+
+        function updateTimer() {
+            const now = Date.now();
+            let diff = Math.max(0, now - startDate);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            diff -= days * (1000 * 60 * 60 * 24);
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            diff -= hours * (1000 * 60 * 60);
+            const minutes = Math.floor(diff / (1000 * 60));
+            diff -= minutes * (1000 * 60);
+            const seconds = Math.floor(diff / 1000);
+
+            document.getElementById('timerDays').textContent = days;
+            document.getElementById('timerHours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('timerMinutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('timerSeconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // ============================================================
+        // 3. 左右雙欄互動照片牆 + 漂浮紙船特效
+        // ============================================================
+        // 左邊照片牆陣列（請將你的 10 張原圖依序命名並放入 images/ 資料夾）
+        const leftPhotos = [
+            { src: 'images/left-1.jpg',  note: 'IMG_1477.png' },
+            { src: 'images/left-2.jpg',  note: 'IMG_1485.jpeg' },
+            { src: 'images/left-3.jpg',  note: 'IMG_1537.jpeg' },
+            { src: 'images/left-4.jpg',  note: '6A7E7DA2-EC27-4007-B490-9B7F003D4E97.png' },
+            { src: 'images/left-5.jpg',  note: 'IMG_1631.jpeg' },
+            { src: 'images/left-6.jpg',  note: 'IMG_1637.jpeg' },
+            { src: 'images/left-7.jpg',  note: 'IMG_1638.jpeg' },
+            { src: 'images/left-8.jpg',  note: 'IMG_1652.jpeg' },
+            { src: 'images/left-9.jpg',  note: 'IMG_1662.jpeg' },
+            { src: 'images/left-10.jpg', note: 'IMG_1740.jpeg' }
+        ];
+
+        // 右邊照片牆陣列（請將你的 10 張原圖依序命名並放入 images/ 資料夾）
+        const rightPhotos = [
+            { src: 'images/right-1.jpg',  note: 'E0671AD4-61CE-48A9-9EC7-52E31DE75916.png' },
+            { src: 'images/right-2.jpg',  note: 'IMG_2063.jpeg' },
+            { src: 'images/right-3.jpg',  note: 'IMG_1970.jpeg' },
+            { src: 'images/right-4.jpg',  note: 'IMG_1967.jpeg' },
+            { src: 'images/right-5.jpg',  note: 'F2D12588-F413-4659-B977-5F225BB8BF19.jpeg' },
+            { src: 'images/right-6.jpg',  note: 'IMG_2256.jpeg' },
+            { src: 'images/right-7.jpg',  note: 'IMG_2319.jpeg' },
+            { src: 'images/right-8.jpg',  note: 'FBEBD200-1D03-4F43-8063-29B791B0A252.jpeg' },
+            { src: 'images/right-9.jpg',  note: '0D5A698C-713B-43B2-B762-6312BE67A2ED.jpeg' },
+            { src: 'images/right-10.jpg', note: 'IMG_2504.jpeg' }
+        ];
+
+        let leftIdx = 0;
+        let rightIdx = 0;
+
+        // 產生漂浮紙船特效
+        function spawnPaperBoats(x, y) {
+            const icons = ['⛵', '⚓', '紙', '🌊', '💙'];
+            const symbols = ['⛵', '⛵', '⚓', '💙', '✨'];
+            for (let i = 0; i < 6; i++) {
+                const el = document.createElement('span');
+                el.className = 'paper-boat-particle';
+                el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                const driftX = (Math.random() - 0.5) * 140;
+                el.style.left = `${x}px`;
+                el.style.top = `${y}px`;
+                el.style.setProperty('--drift-x', `${driftX}px`);
+                el.style.animationDuration = `${1.15 + Math.random() * 0.55}s`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1800);
+            }
+        }
+
+        function setWallImage(imgEl, photoObj) {
+            resetPlaceholder(imgEl);
+            imgEl.classList.remove('img-fade-in');
+            void imgEl.offsetWidth; // 觸發重繪
+            imgEl.onerror = function() {
+                showPlaceholder(imgEl, photoObj.src, photoObj.note);
+            };
+            imgEl.src = photoObj.src;
+            imgEl.classList.add('img-fade-in');
+        }
+
+        // 綁定左邊照片牆點擊事件
+        const leftWallBox = document.getElementById('leftWallBox');
+        const leftWallImg = document.getElementById('leftWallImg');
+        const leftCounter = document.getElementById('leftCounter');
+
+        leftWallBox.addEventListener('click', (e) => {
+            spawnPaperBoats(e.clientX, e.clientY);
+            leftIdx = (leftIdx + 1) % leftPhotos.length;
+            setWallImage(leftWallImg, leftPhotos[leftIdx]);
+            leftCounter.textContent = `${leftIdx + 1} / ${leftPhotos.length}`;
+        });
+
+        // 綁定右邊照片牆點擊事件
+        const rightWallBox = document.getElementById('rightWallBox');
+        const rightWallImg = document.getElementById('rightWallImg');
+        const rightCounter = document.getElementById('rightCounter');
+
+        rightWallBox.addEventListener('click', (e) => {
+            spawnPaperBoats(e.clientX, e.clientY);
+            rightIdx = (rightIdx + 1) % rightPhotos.length;
+            setWallImage(rightWallImg, rightPhotos[rightIdx]);
+            rightCounter.textContent = `${rightIdx + 1} / ${rightPhotos.length}`;
+        });
+
+        // 初始化頁面
+        window.onload = () => {
+            startTypewriter();
+            updateTimer();
+            setInterval(updateTimer, 1000);
+            setWallImage(leftWallImg, leftPhotos[0]);
+            setWallImage(rightWallImg, rightPhotos[0]);
+        };
+    </script>
+</body>
+</html>
